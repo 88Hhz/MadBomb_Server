@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="CoreGlobal.cpp" />
+    <ClCompile Include="GameSession.cpp" />
+    <ClCompile Include="Game\GameState.cpp" />
+    <ClCompile Include="Game\GameRoom.cpp" />
+    <ClCompile Include="Game\RoomManager.cpp" />
+    <ClCompile Include="madbomb.pb.cc">
+      <Filter>proto</Filter>
+    </ClCompile>
+    <ClCompile Include="Main.cpp">
+      <Filter>main</Filter>
+    </ClCompile>
+    <ClCompile Include="PacketHandler.cpp">
+      <Filter>main</Filter>
+    </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>main</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CoreGlobal.h" />
+    <ClInclude Include="GameSession.h" />
+    <ClInclude Include="Game\BombFSM.h" />
+    <ClInclude Include="Game\CardCatalog.h" />
+    <ClInclude Include="Game\GameRoom.h" />
+    <ClInclude Include="Game\GameState.h" />
+    <ClInclude Include="Game\RoomManager.h" />
+    <ClInclude Include="madbomb.pb.h">
+      <Filter>proto</Filter>
+    </ClInclude>
+    <ClInclude Include="PacketHandler.h">
+      <Filter>main</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>main</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Protobuf\GenPackets.bat">
+      <Filter>proto</Filter>
+    </None>
+    <None Include="..\Protobuf\madbomb.proto">
+      <Filter>proto</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="proto">
+      <UniqueIdentifier>{8ceb3e19-efd7-4a23-b0e2-f7c897984cae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="main">
+      <UniqueIdentifier>{ae68f5d1-1147-4806-8b3b-1dd5ab919170}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

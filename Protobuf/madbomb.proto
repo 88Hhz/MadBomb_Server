@@ -1,0 +1,187 @@
+syntax = "proto3";
+package MadBomb;
+
+// 폭탄 틱 상태 (클라이언트 시각 효과용)
+enum EBombTickState {
+  BS_NORMAL   = 0;
+  BS_TICKING  = 1;
+  BS_EXPLODED = 2;
+}
+
+// 카드 색상
+enum CardColor {
+  RED    = 0;
+  BLUE   = 1;
+  YELLOW = 2;
+  PURPLE = 3;
+}
+
+// 카드 효과 종류
+enum CardEffectType {
+  ATTACK        = 0;
+  SHIELD        = 1;
+  REFLECT       = 2;
+  JUMP_TURN     = 3;
+  INVERSE_ORDER = 4;
+  BLOCK_EFFECTS = 5;
+  DEAL_LESS     = 6;
+}
+
+// 룸 상태
+enum RoomState {
+  WAITING = 0;
+  IN_GAME = 1;
+  ENDED   = 2;
+}
+
+// 플레이어 정보 (서브 메시지)
+message PlayerInfo {
+  string player_id = 1;
+  int32  seat      = 2;
+  bool   is_ready  = 3;
+  int32  hp        = 4;
+  int32  coin      = 5;
+  bool   is_alive  = 6;
+}
+
+// 룸 정보 (서브 메시지)
+message RoomInfo {
+  string            room_id     = 1;
+  string            room_code   = 2;
+  string            room_name   = 3;
+  string            host_id     = 4;
+  int32             max_players = 5;
+  repeated PlayerInfo players   = 6;
+  RoomState         state       = 7;
+}
+
+// 게임 결과 (서브 메시지)
+message PlayerResult {
+  string player_id = 1;
+  bool   is_winner = 2;
+  int32  final_hp  = 3;
+}
+
+/*=== C→S 메시지 ===*/
+
+message C_CreateRoom {
+  string player_id  = 1;   // 닉네임 (인증 없이 소켓 닉네임 사용)
+  string room_name  = 2;
+  int32  max_players = 3;  // 2~4
+}
+
+message C_JoinRoom {
+  string player_id = 1;
+  string room_code = 2;   // 6자리 입장 코드
+}
+
+message C_LeaveRoom {
+  string player_id = 1;
+}
+
+message C_ToggleReady {
+  string player_id = 1;
+}
+
+message C_UseCard {
+  string player_id = 1;
+  int32  card_id   = 2;
+}
+
+/*=== S→C 메시지 ===*/
+
+message S_CreateRoom {
+  bool     success = 1;
+  RoomInfo room    = 2;
+  string   error   = 3;
+}
+
+message S_PlayerJoined {
+  PlayerInfo new_player = 1;
+  RoomInfo   room       = 2;
+}
+
+message S_PlayerLeft {
+  string player_id    = 1;
+  string new_host_id  = 2;   // 호스트 교체 시
+  RoomInfo room       = 3;
+}
+
+message S_PlayerReady {
+  string player_id = 1;
+  bool   is_ready  = 2;
+}
+
+message S_GameStart {
+  repeated PlayerInfo players   = 1;
+  int32               first_seat = 2;
+}
+
+message S_TurnStart {
+  string         player_id  = 1;
+  int32          seat       = 2;
+  repeated int32 card_ids   = 3;   // 이번 턴 패 (2~3장)
+  int32          round      = 4;
+  int32          bomb_fire  = 5;   // 들어오는 fire 데미지 (0이면 안전)
+}
+
+message S_CardUsed {
+  string         player_id = 1;
+  int32          card_id   = 2;
+  CardColor      color     = 3;
+  CardEffectType effect    = 4;
+}
+
+message S_BombMoved {
+  int32          from_seat   = 1;
+  int32          to_seat     = 2;
+  int32          fire        = 3;         // 이동 후 폭탄 fire 값
+  EBombTickState bomb_state  = 4;
+}
+
+message S_BombExploded {
+  int32  seat         = 1;
+  string player_id    = 2;
+  int32  damage       = 3;
+  int32  remaining_hp = 4;
+}
+
+message S_PlayerDied {
+  string player_id = 1;
+  int32  seat      = 2;
+}
+
+message S_GameOver {
+  string                winner_id = 1;
+  repeated PlayerResult results   = 2;
+}
+
+message S_Error {
+  string message = 1;
+}
+
+/*=== Envelope: 모든 패킷의 공통 래퍼 ===*/
+message Envelope {
+  oneof payload {
+    // C→S
+    C_CreateRoom   c_create_room   = 1;
+    C_JoinRoom     c_join_room     = 2;
+    C_LeaveRoom    c_leave_room    = 3;
+    C_ToggleReady  c_toggle_ready  = 4;
+    C_UseCard      c_use_card      = 5;
+
+    // S→C
+    S_CreateRoom   s_create_room   = 10;
+    S_PlayerJoined s_player_joined = 11;
+    S_PlayerLeft   s_player_left   = 12;
+    S_PlayerReady  s_player_ready  = 13;
+    S_GameStart    s_game_start    = 14;
+    S_TurnStart    s_turn_start    = 15;
+    S_CardUsed     s_card_used     = 16;
+    S_BombMoved    s_bomb_moved    = 17;
+    S_BombExploded s_bomb_exploded = 18;
+    S_PlayerDied   s_player_died   = 19;
+    S_GameOver     s_game_over     = 20;
+    S_Error        s_error         = 21;
+  }
+}
